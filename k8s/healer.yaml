@@ -38,3 +38,18 @@ spec:
             - {name: PROMETHEUS_URL, value: "http://kps-kube-prometheus-stack-prometheus.monitoring:9090"}
             - {name: NAMESPACE, value: sentinelops}
             - {name: DEPLOYMENT, value: sentinelops-api}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: sentinelops-healer, namespace: argocd}
+rules:
+  - apiGroups: ["argoproj.io"]
+    resources: ["applications"]
+    resourceNames: ["sentinelops"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: sentinelops-healer, namespace: argocd}
+subjects: [{kind: ServiceAccount, name: healer, namespace: sentinelops}]
+roleRef: {kind: Role, name: sentinelops-healer, apiGroup: rbac.authorization.k8s.io}

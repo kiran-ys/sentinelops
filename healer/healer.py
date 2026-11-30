@@ -17,6 +17,8 @@ PROM = os.environ.get("PROMETHEUS_URL", "http://localhost:9090")
 MODE = os.environ.get("MODE", "k8s")  # k8s | compose (dry-run)
 NS = os.environ.get("NAMESPACE", "sentinelops")
 DEPLOY = os.environ.get("DEPLOYMENT", "sentinelops-api")
+ARGO_APP = os.environ.get("ARGO_APP", "sentinelops")
+ARGO_NS = os.environ.get("ARGO_NS", "argocd")
 INTERVAL = int(os.environ.get("INTERVAL", "15"))
 COOLDOWN = int(os.environ.get("COOLDOWN", "120"))
 
@@ -27,7 +29,8 @@ QUERIES = {
     "drift": "max(sentinel_model_drift)",
     "error_rate": 'sum(rate(sentinel_requests_total{status="error"}[1m]))'
     ' / clamp_min(sum(rate(sentinel_requests_total[1m])),0.001)',
-    "up": 'min(up{job="sentinelops-api"})',
+    # number of healthy API pods; 0 means the whole service is down
+    "up": 'sum(up{job="sentinelops-api"})',
 }
 
 
@@ -45,6 +48,17 @@ class K8s:
         from kubernetes import client, config
         config.load_incluster_config()
         self.apps = client.AppsV1Api()
+        self.custom = client.CustomObjectsApi()
+
+    def pause_gitops(self):
+        """Break-glass: stop ArgoCD auto-sync so it does not undo the rollback."""
+        try:
+            self.custom.patch_namespaced_custom_object(
+                "argoproj.io", "v1alpha1", ARGO_NS, "applications", ARGO_APP,
+                {"spec": {"syncPolicy": {"automated": None}}})
+            log.warning("paused ArgoCD auto-sync for %s - fix Git, then re-enable", ARGO_APP)
+        except Exception as e:  # ArgoCD may not be installed
+            log.info("ArgoCD not paused: %s", e)
 
     def restart(self):
         now = dt.datetime.now(dt.UTC).isoformat()
@@ -62,6 +76,7 @@ class K8s:
         if len(rss) < 2:
             log.warning("no previous revision to roll back to")
             return
+        self.pause_gitops()
         tpl = rss[1].spec.template
         tpl.metadata.labels.pop("pod-template-hash", None)
         self.apps.patch_namespaced_deployment(DEPLOY, NS, {"spec": {"template": tpl}})

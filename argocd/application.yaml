@@ -14,4 +14,10 @@ spec:
     namespace: sentinelops
   syncPolicy:
     automated: {prune: true, selfHeal: true}   # GitOps: drift from Git is auto-corrected
-    syncOptions: [CreateNamespace=true]
+    syncOptions: [CreateNamespace=true, RespectIgnoreDifferences=true]
+  # The healer's rolling-restart annotation is allowed to differ from Git
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: sentinelops-api
+      jsonPointers: [/spec/template/metadata/annotations/sentinelops~1restartedAt]

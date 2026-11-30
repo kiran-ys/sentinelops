@@ -2,7 +2,7 @@ groups:
   - name: sentinelops
     rules:
       - alert: ApiDown
-        expr: up{job="sentinelops-api"} == 0
+        expr: sum(up{job="sentinelops-api"}) == 0
         for: 30s
         labels: {severity: critical}
         annotations: {summary: "Inference API is down"}
