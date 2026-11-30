@@ -4,7 +4,7 @@ variable "kubeconfig" {
 }
 variable "kube_context" {
   type    = string
-  default = "docker-desktop"
+  default = "kind-sentinelops"
 }
 variable "kps_version" {
   type    = string
@@ -13,4 +13,8 @@ variable "kps_version" {
 variable "argocd_version" {
   type    = string
   default = "7.7.11"
+}
+variable "metrics_server_version" {
+  type    = string
+  default = "3.12.2"
 }

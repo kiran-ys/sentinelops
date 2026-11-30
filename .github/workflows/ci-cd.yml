@@ -33,10 +33,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Build image
-        run: |
-          docker build --build-arg MODEL_VERSION=${GITHUB_SHA::7} -t $IMAGE:${{ github.sha }} .
-          docker build -t $HEALER_IMAGE:${{ github.sha }} healer
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - name: Build image for scanning
+        run: docker build --build-arg MODEL_VERSION=${GITHUB_SHA::7} -t $IMAGE:${{ github.sha }} .
       - name: Trivy vulnerability scan (fail on CRITICAL)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -44,12 +44,14 @@ jobs:
           severity: CRITICAL
           exit-code: "1"
           ignore-unfixed: true
-      - name: Push image
+      - name: Push multi-arch images (amd64 + arm64)
         if: github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-          docker push $IMAGE:${{ github.sha }}
-          docker push $HEALER_IMAGE:${{ github.sha }}
+          docker buildx build --platform linux/amd64,linux/arm64 --push \
+            --build-arg MODEL_VERSION=${GITHUB_SHA::7} -t $IMAGE:${{ github.sha }} .
+          docker buildx build --platform linux/amd64,linux/arm64 --push \
+            -t $HEALER_IMAGE:${{ github.sha }} healer
 
   gitops-deploy:
     needs: build-scan
