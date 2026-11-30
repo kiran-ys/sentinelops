@@ -31,7 +31,7 @@ spec:
       serviceAccountName: healer
       containers:
         - name: healer
-          image: ghcr.io/kiran-ys/sentinelops-healer:4a580760bbd6afc5ce57a237a8a7d062713e1c10
+          image: ghcr.io/kiran-ys/sentinelops-healer:c9027cccae830a6bd5f0e2b067e35dff1c975e6a
           imagePullPolicy: IfNotPresent
           env:
             - {name: MODE, value: k8s}
