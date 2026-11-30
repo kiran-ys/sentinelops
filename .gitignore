@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+*.joblib
+.terraform/
+*.tfstate*
+.pytest_cache/

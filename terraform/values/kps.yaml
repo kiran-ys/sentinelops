@@ -1,0 +1,14 @@
+prometheus:
+  prometheusSpec:
+    # also scrape pods that carry prometheus.io/* annotations
+    additionalScrapeConfigs:
+      - job_name: sentinelops-api
+        kubernetes_sd_configs: [{role: pod, namespaces: {names: [sentinelops]}}]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: "true"
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            regex: '([^:]+)(?::\d+)?;(\d+)'
+            replacement: $1:$2
+            target_label: __address__

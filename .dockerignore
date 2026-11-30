@@ -1,0 +1,10 @@
+.git
+tests
+k8s
+terraform
+monitoring
+healer
+loadtest
+**/__pycache__
+*.joblib
+.venv

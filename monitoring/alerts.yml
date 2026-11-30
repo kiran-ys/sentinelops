@@ -1,0 +1,23 @@
+groups:
+  - name: sentinelops
+    rules:
+      - alert: ApiDown
+        expr: up{job="sentinelops-api"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations: {summary: "Inference API is down"}
+      - alert: HighErrorRate
+        expr: rate(sentinel_requests_total{status="error"}[1m]) / clamp_min(rate(sentinel_requests_total[1m]),0.001) > 0.05
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Error rate above 5%"}
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, rate(sentinel_latency_seconds_bucket[1m])) > 0.5
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "p95 latency above 500ms"}
+      - alert: ModelDrift
+        expr: max(sentinel_model_drift) == 1
+        for: 30s
+        labels: {severity: critical}
+        annotations: {summary: "Model confidence dropped - drift detected"}
