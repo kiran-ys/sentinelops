@@ -1,0 +1,15 @@
+== DEMO 1: Pod self-healing (liveness probe) ==
+{"chaos":"liveness will now fail"}
+NAME                              READY   STATUS    RESTARTS     AGE
+sentinelops-api-6b5577b64-8s6hz   0/1     Running   1 (1s ago)   86s
+1s          Warning   Unhealthy   pod/sentinelops-api-6b5577b64-8s6hz   Liveness probe failed: HTTP probe failed with statuscode: 503
+1s          Normal    Killing     pod/sentinelops-api-6b5577b64-8s6hz   Container api failed liveness probe, will be restarted
+== DEMO 2: Auto-scaling (HPA) under load ==
+NAME              REFERENCE                    TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+sentinelops-api   Deployment/sentinelops-api   cpu: <unknown>/60%   2         10        2          22m
+NAME              REFERENCE                    TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+sentinelops-api   Deployment/sentinelops-api   cpu: 459%/60%   2         10        2          23m
+NAME                              READY   STATUS        RESTARTS      AGE
+sentinelops-api-6b5577b64-8s6hz   1/1     Running       1 (48s ago)   2m13s
+sentinelops-api-6b5577b64-mjcjc   1/1     Running       0             77s
+sentinelops-api-6b5577b64-zq8bj   0/1     Terminating   0             2s

@@ -20,4 +20,6 @@ spec:
     - group: apps
       kind: Deployment
       name: sentinelops-api
-      jsonPointers: [/spec/template/metadata/annotations/sentinelops~1restartedAt]
+      jsonPointers:
+        - /spec/replicas   # owned by the HPA
+        - /spec/template/metadata/annotations/sentinelops~1restartedAt
