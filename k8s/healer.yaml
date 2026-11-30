@@ -35,6 +35,6 @@ spec:
           imagePullPolicy: IfNotPresent
           env:
             - {name: MODE, value: k8s}
-            - {name: PROMETHEUS_URL, value: "http://prometheus-operated.monitoring:9090"}
+            - {name: PROMETHEUS_URL, value: "http://kps-kube-prometheus-stack-prometheus.monitoring:9090"}
             - {name: NAMESPACE, value: sentinelops}
             - {name: DEPLOYMENT, value: sentinelops-api}

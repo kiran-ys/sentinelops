@@ -11,6 +11,7 @@ permissions:
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/sentinelops-api
+  HEALER_IMAGE: ghcr.io/${{ github.repository_owner }}/sentinelops-healer
 
 jobs:
   test:
@@ -33,7 +34,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build image
-        run: docker build --build-arg MODEL_VERSION=${GITHUB_SHA::7} -t $IMAGE:${{ github.sha }} .
+        run: |
+          docker build --build-arg MODEL_VERSION=${GITHUB_SHA::7} -t $IMAGE:${{ github.sha }} .
+          docker build -t $HEALER_IMAGE:${{ github.sha }} healer
       - name: Trivy vulnerability scan (fail on CRITICAL)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -46,6 +49,7 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
           docker push $IMAGE:${{ github.sha }}
+          docker push $HEALER_IMAGE:${{ github.sha }}
 
   gitops-deploy:
     needs: build-scan
@@ -56,6 +60,7 @@ jobs:
       - name: Bump image tag in k8s manifest (ArgoCD picks it up)
         run: |
           sed -i "s|image: .*sentinelops-api:.*|image: $IMAGE:${{ github.sha }}|" k8s/deployment.yaml
+          sed -i "s|image: .*sentinelops-healer:.*|image: $HEALER_IMAGE:${{ github.sha }}|" k8s/healer.yaml
           git config user.name "sentinelops-bot"
           git config user.email "bot@users.noreply.github.com"
           git commit -am "deploy: ${{ github.sha }} [skip ci]" && git push || echo "nothing to commit"
