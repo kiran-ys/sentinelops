@@ -23,7 +23,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
         - name: api
-          image: ghcr.io/kiran-ys/sentinelops-api:e2d2caa93bf4d67cb11b29c8a7989f66469a5457
+          image: ghcr.io/kiran-ys/sentinelops-api:869b17d9624ba0df10ffa8a0f0226a9127687cb2
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8000, name: http}]
           env:
