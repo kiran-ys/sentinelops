@@ -107,7 +107,7 @@ The kind cluster's credentials can go stale (HPA shows `Unauthorized`). Fix: `do
 4. **Security gate:** introduce a vulnerable base image → Trivy fails the pipeline, nothing deploys.
 5. **GitOps self-heal:** `kubectl -n sentinelops delete svc sentinelops-api` → ArgoCD recreates it from Git within seconds.
 
-Verified results of demos 1, 2, 3 and 5: [docs/evidence/demo-log.txt](docs/evidence/demo-log.txt)
+Verified results (pod crash, autoscaling, drift rollback, GitOps self-heal): [docs/evidence/demo-log.txt](docs/evidence/demo-log.txt)
 
 ## Metrics exposed
 `sentinel_requests_total`, `sentinel_latency_seconds`, `sentinel_predictions_total`, `sentinel_model_confidence_avg`, `sentinel_model_drift`, `sentinel_model_info`
