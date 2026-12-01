@@ -13,3 +13,33 @@ NAME                              READY   STATUS        RESTARTS      AGE
 sentinelops-api-6b5577b64-8s6hz   1/1     Running       1 (48s ago)   2m13s
 sentinelops-api-6b5577b64-mjcjc   1/1     Running       0             77s
 sentinelops-api-6b5577b64-zq8bj   0/1     Terminating   0             2s
+== DEMO 2: Auto-scaling (HPA) under load ==
+NAME              REFERENCE                    TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+sentinelops-api   Deployment/sentinelops-api   cpu: 2%/60%   2         10        10         4h46m
+NAME                               READY   STATUS    RESTARTS   AGE
+sentinelops-api-6b785979cd-25vgw   1/1     Running   0          3h24m
+sentinelops-api-6b785979cd-44q5r   1/1     Running   0          3h18m
+sentinelops-api-6b785979cd-7djzj   1/1     Running   0          139m
+sentinelops-api-6b785979cd-b9tkv   1/1     Running   0          3h18m
+sentinelops-api-6b785979cd-nhtwx   1/1     Running   0          139m
+sentinelops-api-6b785979cd-pdndt   1/1     Running   0          3h19m
+sentinelops-api-6b785979cd-rfdt9   1/1     Running   0          3h24m
+sentinelops-api-6b785979cd-xds6k   1/1     Running   0          3h55m
+sentinelops-api-6b785979cd-zc8ws   1/1     Running   0          3h18m
+sentinelops-api-6b785979cd-zlh5r   1/1     Running   0          3h18m
+== DEMO 3: Model drift -> automatic rollback ==
+4         <none>
+5         <none>
+
+2026-12-01 04:48:30,589 healer WARNING MODEL DRIFT detected -> rollback
+2026-12-01 04:48:30,641 healer WARNING paused ArgoCD auto-sync for sentinelops - fix Git, then re-enable
+2026-12-01 04:48:30,659 healer INFO rolled back to revision 4
+ArgoCD automated sync now: 
+6         <none>
+
+== DEMO 4: GitOps self-heal (manual change reverted by ArgoCD) ==
+service "sentinelops-api" deleted from sentinelops namespace
+NAME              TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+sentinelops-api   ClusterIP   10.96.97.155   <none>        80/TCP    0s
+NAME          SYNC STATUS   HEALTH STATUS
+sentinelops   Synced        Healthy

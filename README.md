@@ -72,29 +72,42 @@ docker compose logs -f healer
 ```
 Port 8000 busy? It's already mapped to 8088; change with `API_PORT=9000 docker compose up -d`.
 
-## Kubernetes deployment (Docker Desktop Kubernetes or minikube)
+## Kubernetes deployment (full GitOps setup)
+Requires Docker, kubectl, Terraform and [kind](https://kind.sigs.k8s.io/) (`brew install kind`).
 ```bash
-# 1. Platform: namespaces, Prometheus+Grafana, ArgoCD
+# 1. Local Kubernetes cluster
+kind create cluster --name sentinelops
+# 2. Platform: namespaces, Prometheus+Grafana, ArgoCD, metrics-server, dashboard, alerts, ArgoCD app
 cd terraform && terraform init && terraform apply && cd ..
-# 2. Images (local cluster)
-docker build -t sentinelops-api:local . && docker build -t sentinelops-healer:local healer
-# 3. App (directly, or via ArgoCD below)
-kubectl apply -k k8s
-kubectl -n sentinelops port-forward svc/sentinelops-api 8088:80
+# 3. Nothing else! ArgoCD pulls k8s/ from GitHub and deploys the app + healer.
+kubectl -n argocd get applications      # -> sentinelops  Synced  Healthy
 ```
-In k8s mode the healer queries `prometheus-operated.monitoring:9090` and really performs rollbacks/restarts.
+Images are built for **amd64 + arm64** by CI and pulled from `ghcr.io/kiran-ys/`.
 
-### GitOps with ArgoCD
-1. Repo: https://github.com/kiran-ys/sentinelops
-2. `kubectl apply -f argocd/application.yaml`
-3. Every push to `main` → CI builds/scans/pushes the image → commits the new tag to `k8s/` → ArgoCD deploys it.
+Open the UIs:
+```bash
+kubectl -n sentinelops port-forward svc/sentinelops-api 8090:80              # API  http://localhost:8090/docs
+kubectl -n monitoring port-forward svc/kps-grafana 3001:80                   # Grafana  admin / prom-operator
+kubectl -n argocd port-forward svc/argocd-server 8443:443                    # ArgoCD  https://localhost:8443
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d   # ArgoCD admin password
+```
+
+### How the pieces cooperate
+- **HPA owns replica count** — `replicas` is not in Git and ArgoCD ignores `/spec/replicas`, otherwise ArgoCD would undo every scale-up.
+- **Healer restart** adds a `restartedAt` annotation that ArgoCD is told to ignore.
+- **Healer rollback (drift)** first *pauses ArgoCD auto-sync* (break-glass), then rolls back to the previous revision, so GitOps doesn't re-deploy the bad model. A human fixes Git, then re-enables sync (`terraform apply`).
+
+### If your Mac slept
+The kind cluster's credentials can go stale (HPA shows `Unauthorized`). Fix: `docker restart sentinelops-control-plane`.
 
 ## Live demo script (for viva)
-1. **Self-healing pod:** `curl -X POST localhost:8088/chaos/crash` → liveness probe fails → Kubernetes restarts the pod (`kubectl -n sentinelops get pods -w`).
-2. **Auto-scaling:** `python3 loadtest/load.py -n 20000` → `kubectl -n sentinelops get hpa -w` shows replicas grow.
-3. **Model drift → rollback:** `python3 loadtest/load.py -n 300 --drift` → Grafana confidence drops → `ModelDrift` alert → healer rolls back.
+1. **Self-healing pod:** `curl -X POST localhost:8090/chaos/crash` → liveness probe fails → Kubernetes restarts the pod (`kubectl -n sentinelops get pods -w`).
+2. **Auto-scaling:** `python3 loadtest/load.py --url http://localhost:8090 -n 20000` (or run it in-cluster, see docs/evidence) → `kubectl -n sentinelops get hpa -w` shows replicas grow.
+3. **Model drift → rollback:** `python3 loadtest/load.py --url http://localhost:8090 -n 3000 --drift` → Grafana confidence drops → `ModelDrift` alert → healer rolls back.
 4. **Security gate:** introduce a vulnerable base image → Trivy fails the pipeline, nothing deploys.
-5. **GitOps self-heal:** `kubectl -n sentinelops scale deploy sentinelops-api --replicas=0` → ArgoCD restores it from Git.
+5. **GitOps self-heal:** `kubectl -n sentinelops delete svc sentinelops-api` → ArgoCD recreates it from Git within seconds.
+
+Verified results of demos 1, 2, 3 and 5: [docs/evidence/demo-log.txt](docs/evidence/demo-log.txt)
 
 ## Metrics exposed
 `sentinel_requests_total`, `sentinel_latency_seconds`, `sentinel_predictions_total`, `sentinel_model_confidence_avg`, `sentinel_model_drift`, `sentinel_model_info`

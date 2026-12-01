@@ -4,13 +4,13 @@
 |---|---|---|---|
 | 1 | Foundation: AI service | Sentiment model, FastAPI API, unit tests, lint, Bandit scan | ✅ Done |
 | 2 | Containerization | Multi-stage non-root Dockerfile, docker-compose stack | ✅ Done |
-| 3 | Observability | Prometheus metrics, 4 alert rules, Grafana dashboard, drift detection | ✅ Done (local) |
-| 4 | Self-healing | Healer controller: drift → rollback, errors → restart | ✅ Done (dry-run); real run in Phase 5 |
-| 5 | Kubernetes deployment | Terraform (namespaces, Prometheus stack, ArgoCD), app on K8s, HPA, probes, RBAC | ⏳ Next — needs Docker Desktop Kubernetes enabled |
-| 6 | CI/CD + DevSecOps | GitHub repo, Actions pipeline: lint → SAST → test → build → Trivy → push to GHCR | ⏳ Pending — needs GitHub repo |
-| 7 | GitOps | ArgoCD auto-sync from GitHub; push to main = automatic deploy | ⏳ Pending |
-| 8 | Testing & demo | Chaos crash, autoscaling load test, drift rollback, security gate, screenshots | ⏳ Pending |
-| 9 | Documentation | Project report (.docx) and presentation (PPT) with architecture + screenshots | ⏳ Pending |
+| 3 | Observability | Prometheus metrics, 4 alert rules, Grafana dashboard, drift detection | ✅ Done (Docker + Kubernetes) |
+| 4 | Self-healing | Healer controller: drift → rollback, errors → restart | ✅ Done — real rollback verified on K8s |
+| 5 | Kubernetes deployment | Terraform (namespaces, Prometheus stack, ArgoCD), app on K8s, HPA, probes, RBAC | ✅ Done (kind cluster) |
+| 6 | CI/CD + DevSecOps | GitHub repo, Actions pipeline: lint → SAST → test → build → Trivy → push to GHCR | ✅ Done — green on every push |
+| 7 | GitOps | ArgoCD auto-sync from GitHub; push to main = automatic deploy | ✅ Done |
+| 8 | Testing & demo | Chaos crash, autoscaling load test, drift rollback, GitOps self-heal | ✅ Done (screenshots pending) |
+| 9 | Documentation | Project report (.docx) and presentation (PPT) with architecture + screenshots | ⏳ Later |
 
 ## Team split (5 members)
 | Member | Owns |
