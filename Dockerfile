@@ -1,13 +1,13 @@
 # ---- build stage: install deps & train model ----
-FROM python:3.12-slim AS build
+FROM python:3.12.0-slim AS build
 WORKDIR /src
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 COPY app ./app
-RUN PYTHONPATH=/install/lib/python3.8/site-packages python -m app.model
+RUN PYTHONPATH=/install/lib/python3.12/site-packages python -m app.model
 
 # ---- runtime stage: small, non-root ----
-FROM python:3.8.0-slim
+FROM python:3.12.0-slim
 ARG MODEL_VERSION=v1
 ENV MODEL_VERSION=${MODEL_VERSION} PYTHONUNBUFFERED=1
 WORKDIR /srv
