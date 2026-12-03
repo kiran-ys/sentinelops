@@ -46,4 +46,11 @@ resource "helm_release" "argocd" {
   chart      = "argo-cd"
   namespace  = kubernetes_namespace.argocd.metadata[0].name
   version    = var.argocd_version
+  # Local demo: read-only anonymous UI access
+  values = [yamlencode({
+    configs = {
+      cm   = { "users.anonymous.enabled" = "true" }
+      rbac = { "policy.default" = "role:readonly" }
+    }
+  })]
 }

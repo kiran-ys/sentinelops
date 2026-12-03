@@ -43,3 +43,8 @@ NAME              TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
 sentinelops-api   ClusterIP   10.96.97.155   <none>        80/TCP    0s
 NAME          SYNC STATUS   HEALTH STATUS
 sentinelops   Synced        Healthy
+== DEMO 5: Security gate (Trivy blocks vulnerable image) ==
+PR: https://github.com/kiran-ys/sentinelops/pull/1  (base image pinned to outdated python:3.12.0-slim)
+Result: test ✓  build ✓  Trivy scan ✗  -> push + deploy skipped
+Trivy: Total: 13 (CRITICAL: 13)  e.g. libexpat1 CVE-2024-45491 (fixed in 2.5.0-1+deb12u1)
+PR closed without merging; production unaffected.

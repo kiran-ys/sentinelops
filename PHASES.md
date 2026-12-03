@@ -9,7 +9,7 @@
 | 5 | Kubernetes deployment | Terraform (namespaces, Prometheus stack, ArgoCD), app on K8s, HPA, probes, RBAC | ✅ Done (kind cluster) |
 | 6 | CI/CD + DevSecOps | GitHub repo, Actions pipeline: lint → SAST → test → build → Trivy → push to GHCR | ✅ Done — green on every push |
 | 7 | GitOps | ArgoCD auto-sync from GitHub; push to main = automatic deploy | ✅ Done |
-| 8 | Testing & demo | Chaos crash, autoscaling load test, drift rollback, GitOps self-heal | ✅ Done (screenshots pending) |
+| 8 | Testing & demo | Chaos crash, autoscaling load test, drift rollback, GitOps self-heal | ✅ Done (incl. security gate + screenshots) |
 | 9 | Documentation | Project report (.docx) and presentation (PPT) with architecture + screenshots | ⏳ Later |
 
 ## Team split (5 members)

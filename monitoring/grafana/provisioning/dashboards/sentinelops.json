@@ -74,7 +74,7 @@
       },
       "targets": [
         {
-          "expr": "avg(sentinel_model_confidence_avg)",
+          "expr": "avg(sentinel_model_confidence_avg and on(instance) (sentinel_requests_total > 0))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",
@@ -174,7 +174,7 @@
       },
       "targets": [
         {
-          "expr": "avg(sentinel_model_confidence_avg)",
+          "expr": "avg(sentinel_model_confidence_avg and on(instance) (sentinel_requests_total > 0))",
           "refId": "A",
           "datasource": {
             "type": "prometheus",

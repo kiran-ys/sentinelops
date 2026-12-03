@@ -26,6 +26,15 @@ An end-to-end **MLOps + DevOps** platform that builds, secures, deploys, monitor
         Platform (namespaces, Prometheus stack, ArgoCD) provisioned by Terraform
 ```
 
+## Screenshots
+| Grafana: live metrics & model confidence | ArgoCD: GitOps synced & healthy |
+|---|---|
+| ![Grafana](docs/screenshots/01-grafana-dashboard.png) | ![ArgoCD](docs/screenshots/02-argocd-app.png) |
+| **CI/CD runs (GitHub Actions)** | **Security gate: Trivy blocks a vulnerable image** |
+| ![Actions](docs/screenshots/05-github-actions.png) | ![Security gate](docs/screenshots/06-security-gate-run.png) |
+
+API docs: [docs/screenshots/03-api-docs.png](docs/screenshots/03-api-docs.png)
+
 ## Tech stack
 | Area | Tools |
 |---|---|
@@ -107,7 +116,7 @@ The kind cluster's credentials can go stale (HPA shows `Unauthorized`). Fix: `do
 4. **Security gate:** introduce a vulnerable base image → Trivy fails the pipeline, nothing deploys.
 5. **GitOps self-heal:** `kubectl -n sentinelops delete svc sentinelops-api` → ArgoCD recreates it from Git within seconds.
 
-Verified results (pod crash, autoscaling, drift rollback, GitOps self-heal): [docs/evidence/demo-log.txt](docs/evidence/demo-log.txt)
+Verified results of all 5 demos (pod crash, autoscaling, drift rollback, GitOps self-heal, security gate): [docs/evidence/demo-log.txt](docs/evidence/demo-log.txt)
 
 ## Metrics exposed
 `sentinel_requests_total`, `sentinel_latency_seconds`, `sentinel_predictions_total`, `sentinel_model_confidence_avg`, `sentinel_model_drift`, `sentinel_model_info`

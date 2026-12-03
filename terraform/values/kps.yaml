@@ -12,3 +12,9 @@ prometheus:
             regex: '([^:]+)(?::\d+)?;(\d+)'
             replacement: $1:$2
             target_label: __address__
+grafana:
+  # Local demo: read-only anonymous viewing (admin login still available)
+  grafana.ini:
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
