@@ -106,6 +106,14 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.pas
 - **Healer restart** adds a `restartedAt` annotation that ArgoCD is told to ignore.
 - **Healer rollback (drift)** first *pauses ArgoCD auto-sync* (break-glass), then rolls back to the previous revision, so GitOps doesn't re-deploy the bad model. A human fixes Git, then re-enables sync (`terraform apply`).
 
+### Go live on the public internet
+```bash
+./scripts/go-live.sh
+```
+Starts the cluster if needed and opens free Cloudflare quick tunnels (no account) to the API, Grafana and ArgoCD.
+Prints public `https://….trycloudflare.com` links. They work while the script runs and change each run.
+Visitors get read-only Grafana/ArgoCD. Grafana admin password: `cd terraform && terraform output -raw grafana_admin_password`.
+
 ### If your Mac slept
 The kind cluster's credentials can go stale (HPA shows `Unauthorized`). Fix: `docker restart sentinelops-control-plane`.
 
